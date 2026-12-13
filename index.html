@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7568d8">
+<title>itoオンライン</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header><a class="brand" href="/">🎴 ito <span>ONLINE</span></a><div class="header-note">みんなで相談して、数字を小さい順に並べよう！</div></header>
+<main>
+<section id="home" class="panel home">
+  <div class="hero-icon">🎴</div><p class="eyebrow">COOPERATIVE PARTY GAME</p>
+  <h1>みんなの感覚を<br><em>ひとつにしよう。</em></h1>
+  <p class="lead">自分の数字を言わずにヒントを伝えよう。全員のカードを小さい順に並べられるかな？</p>
+  <div class="home-actions"><button class="primary" id="showCreate">部屋を作る</button><button class="secondary" id="showJoin">部屋に参加する</button></div>
+  <div id="createForm" class="form-box hidden">
+    <h2>部屋を作成</h2>
+    <label>プレイヤー名<input id="createName" maxlength="18" placeholder="名前"></label>
+    <label>部屋の名前<input id="roomName" maxlength="30" value="itoの部屋"></label>
+    <div class="two"><label>ステージ数<select id="stages"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label><label>提出時間<select id="submitTime"><option value="0">制限なし</option><option value="30">30秒</option><option value="60">1分</option><option value="90">1分30秒</option></select></label></div>
+    <label>相談・並べ替え時間<select id="discussTime"><option value="0">制限なし</option><option value="60">1分</option><option value="120">2分</option><option value="180">3分</option></select></label>
+    <label>部屋の公開設定<select id="privacy"><option value="private">招待コードを知っている人のみ</option><option value="public">公開</option></select></label>
+    <button class="primary wide" id="createBtn">部屋を作成する</button>
+  </div>
+  <div id="joinForm" class="form-box hidden">
+    <h2>部屋に参加</h2><label>プレイヤー名<input id="joinName" maxlength="18" placeholder="名前"></label>
+    <label>ルームコード<input id="joinCode" maxlength="5" placeholder="ABCDE" class="code-input"></label>
+    <button class="primary wide" id="joinBtn">参加する</button>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="room-top panel"><div><div class="eyebrow" id="roomLabel">ROOM</div><h2 id="roomTitle">itoの部屋</h2><div class="room-code">コード：<b id="roomCode"></b> <button id="copyCode" class="tiny">コピー</button></div></div><div class="room-actions"><span id="phasePill" class="pill">待機中</span><button class="ghost" id="leaveBtn">退出</button></div></div>
+  <div class="game-layout">
+    <div class="main-column">
+      <section class="panel stage-panel">
+        <div class="stage-head"><span id="stageLabel">STAGE 1 / 5</span><span id="timerLabel"></span></div>
+        <div id="topicBox" class="topic-box"><small>今回のお題</small><h2 id="topic">—</h2></div>
+        <div id="lobbyArea" class="phase-area">
+          <h3>メンバー</h3><div id="playersLobby" class="players"></div>
+          <div id="hostSettings" class="host-settings"><p>3人以上集まったらゲームを始められます。</p><button id="startBtn" class="primary wide">ゲームスタート</button></div>
+          <p id="waitingHost" class="muted hidden">ホストがゲームを開始するのを待っています。</p>
+        </div>
+        <div id="submitArea" class="phase-area hidden">
+          <h3>あなたの数字</h3><p class="muted">数字を直接言わず、お題に合わせてヒントを伝えよう。</p>
+          <div class="number-card"><small>YOUR NUMBER</small><strong id="myNumber">?</strong></div>
+          <button id="submitBtn" class="primary wide">この数字で提出する</button><p id="submitStatus" class="muted"></p>
+          <div id="submitPlayers" class="players compact"></div>
+        </div>
+        <div id="arrangeArea" class="phase-area hidden">
+          <h3>相談して並べ替えよう</h3><p class="muted">全員のカードが提出されました。ホストがカードを選んで「↑」「↓」で順番を調整できます。</p>
+          <div id="orderList" class="order-list"></div>
+          <div id="hostConfirm" class="host-settings"><button id="confirmBtn" class="primary wide">この順番で確定する</button></div>
+          <p id="arrangeWait" class="muted hidden">ホストが順番を確定するのを待っています。</p>
+        </div>
+        <div id="revealArea" class="phase-area hidden">
+          <h3>答え合わせ</h3><p class="muted">ホストが1枚ずつカードをめくります。</p>
+          <div id="revealCard" class="reveal-card"><span>次のカードを待っています</span></div>
+          <div id="revealHistory" class="reveal-history"></div>
+          <button id="revealBtn" class="primary wide">次のカードを公開</button>
+          <p id="revealWait" class="muted hidden">ホストが次のカードを公開するのを待っています。</p>
+        </div>
+        <div id="stageResultArea" class="phase-area hidden">
+          <div id="stageResultIcon" class="result-icon">🎉</div><h2 id="stageResultTitle">ステージ成功！</h2><p id="stageResultText"></p>
+          <button id="nextStageBtn" class="primary wide">次のステージへ</button>
+        </div>
+        <div id="finalArea" class="phase-area hidden">
+          <div class="result-icon">🏆</div><h2>ゲーム結果</h2><div id="finalSummary"></div><h3>プレイヤー別成績</h3><div id="statsTable"></div>
+          <div id="rematchControls" class="host-settings"><label>再戦ステージ数<select id="rematchStages"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label><button id="rematchBtn" class="primary wide">同じメンバーで再戦</button></div>
+        </div>
+      </section>
+    </div>
+    <aside class="panel side-panel"><div class="side-head"><h3>メンバー <span id="memberCount">0</span></h3><span class="muted">参加順</span></div><div id="playersSide" class="players"></div>
+      <div class="chat-head"><h3>チャット</h3><span class="muted">ゲーム中も使用できます</span></div><div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" class="chat-form"><textarea id="chatInput" rows="2" maxlength="300" placeholder="メッセージを入力（Enterで送信）"></textarea><button class="primary">送信</button></form>
+    </aside>
+  </div>
+  <div class="bottom-actions"><button id="dissolveBtn" class="danger ghost">部屋を解散</button></div>
+</section>
+<div id="toast" class="toast hidden"></div>
+</main>
+<footer>ito ONLINE · みんなで楽しく遊ぼう</footer>
+<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body></html>
